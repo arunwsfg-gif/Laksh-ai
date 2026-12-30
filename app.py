@@ -1,4 +1,5 @@
 import os
+import time
 from flask import Flask, request, jsonify, send_from_directory
 from google import genai
 
@@ -27,13 +28,29 @@ def chat():
             content = str(item.get('text', ''))[:4000]
             lines.append(role + ': ' + content)
     lines.append('User: ' + message[:4000])
-    try:
+        try:
         client = genai.Client(api_key=api_key)
-        result = client.interactions.create(model='gemini-3.8-flash', input='\n'.join(lines))
-        return jsonify(reply=result.output_text)
+
+        for attempt in range(3):
+            try:
+                result = client.interactions.create(
+                    model='gemini-3.8-flash',
+                    input='\n'.join(lines)
+                )
+                return jsonify(reply=result.output_text)
+
+            except Exception as exc:
+                error = str(exc).lower()
+
+                if attempt == 2 or not any(
+                    x in error for x in ['503', 'service_unavailable', 'high demand']
+                ):
+                    raise
+
+                time.sleep(2 * (attempt + 1))
+
     except Exception as exc:
         app.logger.exception('Gemini request failed')
-        return jsonify(error='AI request failed. Check the server key, model access, and quota. Details: ' + str(exc)[:300]), 502
-
+        return jsonify(error='AI request failed. Please try again. Details: ' + str(exc)[:300]), 502
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=int(os.environ.get('PORT', '5000')), debug=False)
