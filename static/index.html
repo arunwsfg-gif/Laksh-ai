@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laksh AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#090711;
+color:white;
+font-family:Arial,sans-serif;
+padding:20px;
+}
+header{
+color:#c58aff;
+font-size:26px;
+font-weight:bold;
+margin-bottom:25px;
+}
+h1{text-align:center;font-size:28px}
+p{text-align:center;color:#b9a9ca}
+.chat{
+max-width:650px;
+margin:25px auto;
+background:#191126;
+padding:18px;
+border:1px solid #7540a5;
+border-radius:18px;
+}
+#messages{
+height:280px;
+overflow:auto;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+.msg{
+padding:12px;
+border-radius:12px;
+background:#302044;
+overflow-wrap:anywhere;
+}
+.user{
+align-self:flex-end;
+background:#7137a7;
+}
+textarea{
+width:100%;
+margin-top:15px;
+background:#0d0915;
+color:white;
+padding:13px;
+border:1px solid #7540a5;
+border-radius:10px;
+}
+button{
+background:#914be0;
+color:white;
+padding:12px 20px;
+border:0;
+border-radius:10px;
+margin-top:10px;
+cursor:pointer;
+}
+.tools{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:12px;
+max-width:650px;
+margin:auto;
+}
+.tool{
+background:#191126;
+padding:20px;
+border:1px solid #49305d;
+border-radius:12px;
+}
+</style>
+</head>
+<body>
+
+<header>✦ Laksh AI</header>
+
+<h1>Your Personal AI Assistant</h1>
+<p>Chat, Create and Explore with AI</p>
+
+<div class="chat">
+<div id="messages"></div>
+
+<textarea id="input"
+placeholder="Ask Laksh AI..."></textarea>
+
+<button onclick="send()">Send ↗</button>
+</div>
+
+<div class="tools">
+<div class="tool">🎨 AI Image Editor</div>
+<div class="tool">🎬 AI Video Studio</div>
+<div class="tool">👤 Face Swap</div>
+<div class="tool">🌄 Background Change</div>
+<div class="tool">🧊 3D Design</div>
+<div class="tool">📷 Camera Control</div>
+</div>
+
+<script>
+async function send(){
+
+const input=document.getElementById('input');
+const box=document.getElementById('messages');
+const message=input.value.trim();
+
+if(!message)return;
+
+const user=document.createElement('div');
+user.className='msg user';
+user.textContent=message;
+box.appendChild(user);
+
+input.value='';
+
+const loading=document.createElement('div');
+loading.className='msg';
+loading.textContent='Laksh AI is thinking...';
+box.appendChild(loading);
+
+try{
+const r=await fetch('/api/chat',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message})
+});
+
+const data=await r.json();
+
+if(!r.ok)throw new Error(data.error||'Server error');
+
+loading.textContent=data.reply;
+
+}catch(e){
+loading.textContent='Connection error: '+e.message;
+}
+
+box.scrollTop=box.scrollHeight;
+}
+</script>
+
+</body>
+</html>
